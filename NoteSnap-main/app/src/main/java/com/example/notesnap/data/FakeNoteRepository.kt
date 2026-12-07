@@ -1,5 +1,6 @@
 package com.example.notesnap.data
 
+import com.example.notesnap.data.local.FlashcardEntity
 import com.example.notesnap.data.model.Note
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -9,6 +10,15 @@ class FakeNoteRepository : NoteRepository {
 
     private val notes = MutableStateFlow(sampleNotes())
     private var nextId = notes.value.size + 1L
+
+    private val flashcards = MutableStateFlow(
+        listOf(
+            FlashcardEntity(1, 1, "What is photosynthesis?", "Process by which green plants use sunlight to synthesize foods from CO2 and water."),
+            FlashcardEntity(2, 1, "Where does it take place?", "In the chloroplasts of plant cells."),
+            FlashcardEntity(3, 2, "What are linear data structures?", "Arrays, linked lists, stacks and queues."),
+            FlashcardEntity(4, 3, "When did WWII take place?", "1939 to 1945.")
+        )
+    )
 
     override fun observeNotes(): Flow<List<Note>> = notes
 
@@ -36,6 +46,19 @@ class FakeNoteRepository : NoteRepository {
             it.title.contains(query, ignoreCase = true) ||
                 it.content.contains(query, ignoreCase = true)
         }
+    }
+
+    override fun observeFlashcards(noteId: Long): Flow<List<FlashcardEntity>> = flashcards.map { list ->
+        list.filter { it.noteId == noteId }
+    }
+
+    override suspend fun insertFlashcard(flashcard: FlashcardEntity) {
+        val newId = flashcards.value.size + 1L
+        flashcards.value = flashcards.value + flashcard.copy(id = newId)
+    }
+
+    override suspend fun deleteFlashcard(flashcard: FlashcardEntity) {
+        flashcards.value = flashcards.value.filterNot { it.id == flashcard.id }
     }
 
     private fun sampleNotes(): List<Note> {

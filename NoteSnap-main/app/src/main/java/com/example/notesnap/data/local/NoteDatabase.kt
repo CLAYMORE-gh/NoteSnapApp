@@ -9,10 +9,11 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 
-@Database(entities = [NoteEntity::class], version = 2, exportSchema = false)
+@Database(entities = [NoteEntity::class, FlashcardEntity::class], version = 3, exportSchema = false)
 abstract class NoteDatabase : RoomDatabase() {
 
     abstract fun noteDao(): NoteDao
+    abstract fun flashcardDao(): FlashcardDao
 
     companion object {
         @Volatile
@@ -38,12 +39,14 @@ abstract class NoteDatabase : RoomDatabase() {
                 super.onCreate(db)
                 INSTANCE?.let { database ->
                     CoroutineScope(Dispatchers.IO).launch {
-                        populateInitialData(database.noteDao())
+                        populateInitialData(database)
                     }
                 }
             }
 
-            private suspend fun populateInitialData(dao: NoteDao) {
+            private suspend fun populateInitialData(database: NoteDatabase) {
+                val dao = database.noteDao()
+                val flashcardDao = database.flashcardDao()
                 val now = System.currentTimeMillis()
                 val hour = 3_600_000L
                 val sampleNotes = listOf(
@@ -85,6 +88,16 @@ abstract class NoteDatabase : RoomDatabase() {
                 )
                 for (note in sampleNotes) {
                     dao.insertNote(note)
+                }
+
+                val sampleFlashcards = listOf(
+                    FlashcardEntity(noteId = 1, front = "What is photosynthesis?", back = "Process by which green plants use sunlight to synthesize foods from CO2 and water."),
+                    FlashcardEntity(noteId = 1, front = "Where does it take place?", back = "In the chloroplasts of plant cells."),
+                    FlashcardEntity(noteId = 2, front = "What are linear data structures?", back = "Arrays, linked lists, stacks and queues."),
+                    FlashcardEntity(noteId = 3, front = "When did WWII take place?", back = "1939 to 1945.")
+                )
+                for (fc in sampleFlashcards) {
+                    flashcardDao.insertFlashcard(fc)
                 }
             }
         }

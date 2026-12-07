@@ -17,7 +17,7 @@ object ServiceLocator {
                 if (database == null) {
                     val db = NoteDatabase.getDatabase(context)
                     database = db
-                    noteRepository = RoomNoteRepository(db.noteDao())
+                    noteRepository = RoomNoteRepository(db.noteDao(), db.flashcardDao())
                 }
             }
         }

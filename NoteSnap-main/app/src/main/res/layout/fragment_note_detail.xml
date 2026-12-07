@@ -45,6 +45,15 @@
             android:textColor="?attr/colorOnSurface"
             tools:text="Photosynthesis is the process by which green plants…" />
 
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/buttonStudyFlashcards"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="24dp"
+            android:text="Study Flashcards"
+            app:icon="@drawable/ic_note"
+            app:iconGravity="textStart" />
+
         <TextView
             android:id="@+id/textDetailEmpty"
             android:layout_width="match_parent"

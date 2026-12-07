@@ -43,6 +43,10 @@ class NoteDetailFragment : Fragment() {
         super.onViewCreated(view, savedInstanceState)
         noteId = arguments?.getLong(ARG_NOTE_ID) ?: 0L
         setupMenu()
+
+        binding.buttonStudyFlashcards.setOnClickListener {
+            FlashcardStudyBottomSheet.newInstance(noteId).show(parentFragmentManager, "FlashcardStudy")
+        }
     }
 
     override fun onResume() {
